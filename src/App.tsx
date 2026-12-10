@@ -10,22 +10,48 @@ import { ProjectDetail } from './pages/ProjectDetail';
 import { AdminLogin } from './pages/admin/AdminLogin';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 
+function getNormalizedPath(): string {
+  const base = import.meta.env.BASE_URL || '/';
+  let pathname = window.location.pathname;
+  if (base !== '/' && pathname.startsWith(base)) {
+    pathname = '/' + pathname.slice(base.length);
+  }
+  return pathname.startsWith('/') ? pathname : '/' + pathname;
+}
+
 function AppContent() {
   const { currentUser, isAdmin, authReady } = useAuth();
-  const [currentPath, setCurrentPath] = useState<string>(() => window.location.pathname);
+  const [currentPath, setCurrentPath] = useState<string>(() => getNormalizedPath());
+
+  // Handle SPA fallback routing from 404.html (?p=...)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const p = params.get('p');
+    if (p) {
+      const base = import.meta.env.BASE_URL || '/';
+      const cleanBase = base === '/' ? '' : base.replace(/\/$/, '');
+      const fullPath = cleanBase + (p.startsWith('/') ? p : '/' + p);
+      window.history.replaceState({}, '', fullPath);
+      setCurrentPath(getNormalizedPath());
+    }
+  }, []);
 
   // Sync state on popstate (browser back/forward)
   useEffect(() => {
     const handlePopState = () => {
-      setCurrentPath(window.location.pathname);
+      setCurrentPath(getNormalizedPath());
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   const navigate = (path: string) => {
-    window.history.pushState({}, '', path);
-    setCurrentPath(path);
+    const base = import.meta.env.BASE_URL || '/';
+    const cleanBase = base === '/' ? '' : base.replace(/\/$/, '');
+    const cleanPath = path.startsWith('/') ? path : '/' + path;
+    const fullPath = cleanBase + cleanPath;
+    window.history.pushState({}, '', fullPath);
+    setCurrentPath(getNormalizedPath());
     window.scrollTo(0, 0);
   };
 
