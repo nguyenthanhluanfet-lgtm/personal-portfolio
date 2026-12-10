@@ -1,0 +1,233 @@
+{
+  "entities": {
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Main global website copy and section configuration for the portfolio",
+      "type": "object",
+      "properties": {
+        "hero": { "type": "object" },
+        "about": { "type": "object" },
+        "education": { "type": "string" },
+        "skills": { "type": "object" },
+        "contacts": { "type": "object" },
+        "socialLinks": { "type": "object" },
+        "footer": { "type": "object" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["hero", "about", "skills", "contacts", "footer"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Dynamic category with hierarchy support",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 100 },
+        "slug": { "type": "string", "maxLength": 120, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "description": { "type": "string", "maxLength": 500 },
+        "parentId": { "type": "string" },
+        "coverImage": { "type": "string", "maxLength": 2000 },
+        "displayOrder": { "type": "number" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["name", "slug", "displayOrder", "isActive"]
+    },
+    "Tag": {
+      "title": "Tag",
+      "description": "Dynamic project tag",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 50 },
+        "slug": { "type": "string", "maxLength": 60, "pattern": "^[a-zA-Z0-9_-]+$" }
+      },
+      "required": ["name", "slug"]
+    },
+    "CustomFieldDef": {
+      "title": "CustomFieldDef",
+      "description": "Dynamic custom field definition for projects",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "maxLength": 100 },
+        "key": { "type": "string", "maxLength": 50, "pattern": "^[a-zA-Z0-9_]+$" },
+        "type": { "type": "string" },
+        "required": { "type": "boolean" },
+        "displayOnPublic": { "type": "boolean" }
+      },
+      "required": ["label", "key", "type"]
+    },
+    "PageSection": {
+      "title": "PageSection",
+      "description": "Customizable homepage section definition",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "title": { "type": "string", "maxLength": 200 },
+        "subtitle": { "type": "string", "maxLength": 500 },
+        "isVisible": { "type": "boolean" },
+        "order": { "type": "number" }
+      },
+      "required": ["type", "isVisible", "order"]
+    },
+    "MediaReference": {
+      "title": "MediaReference",
+      "description": "Catalog of external media references (Drive, GitHub, Direct, Video)",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "originalUrl": { "type": "string", "maxLength": 2000 },
+        "parsedUrl": { "type": "string", "maxLength": 2000 },
+        "type": { "type": "string" }
+      },
+      "required": ["title", "originalUrl", "parsedUrl", "type"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Portfolio engineering project item with dynamic blocks and custom fields",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "slug": { "type": "string", "maxLength": 150, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "category": { "type": "string", "maxLength": 100 },
+        "categoryId": { "type": "string" },
+        "subcategoryId": { "type": "string" },
+        "year": { "type": "string", "maxLength": 50 },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "coverImageUrl": { "type": "string", "maxLength": 2000 },
+        "coverImageOriginalUrl": { "type": "string", "maxLength": 2000 },
+        "galleryUrls": { "type": "array" },
+        "content": { "type": "string" },
+        "blocks": { "type": "array" },
+        "technologies": { "type": "array" },
+        "tags": { "type": "array" },
+        "githubUrl": { "type": "string", "maxLength": 2000 },
+        "videoUrl": { "type": "string", "maxLength": 2000 },
+        "featured": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "displayOrder": { "type": "number" }
+      },
+      "required": ["title", "slug", "category", "year", "summary", "status", "displayOrder"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator record",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 255 },
+        "role": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["email", "role"]
+    },
+    "ShowcaseFolder": {
+      "title": "ShowcaseFolder",
+      "description": "Hierarchical showcase folder supporting arbitrary parent/child depth and public visibility",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "slug": { "type": "string", "maxLength": 140, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "description": { "type": "string", "maxLength": 1000 },
+        "icon": { "type": "string", "maxLength": 40 },
+        "parentId": { "type": "string", "maxLength": 128 },
+        "displayOrder": { "type": "number" },
+        "isPublic": { "type": "boolean" }
+      },
+      "required": ["name", "slug", "displayOrder", "isPublic"]
+    },
+    "ShowcaseItem": {
+      "title": "ShowcaseItem",
+      "description": "General portfolio competency item supporting project, certificate, achievement, activity, and custom types",
+      "type": "object",
+      "properties": {
+        "folderId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "maxLength": 240 },
+        "slug": { "type": "string", "maxLength": 160, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "isVisible": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "coverImageUrl": { "type": "string", "maxLength": 2000 },
+        "coverImageOriginalUrl": { "type": "string", "maxLength": 2000 },
+        "documentUrl": { "type": "string", "maxLength": 2000 },
+        "documentOriginalUrl": { "type": "string", "maxLength": 2000 },
+        "year": { "type": "string", "maxLength": 60 },
+        "timePeriod": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 200 },
+        "issuer": { "type": "string", "maxLength": 240 },
+        "issueDate": { "type": "string", "maxLength": 60 },
+        "credentialId": { "type": "string", "maxLength": 160 },
+        "verifyUrl": { "type": "string", "maxLength": 2000 },
+        "organization": { "type": "string", "maxLength": 240 },
+        "result": { "type": "string", "maxLength": 300 },
+        "githubUrl": { "type": "string", "maxLength": 2000 },
+        "demoUrl": { "type": "string", "maxLength": 2000 },
+        "videoUrl": { "type": "string", "maxLength": 2000 },
+        "externalUrl": { "type": "string", "maxLength": 2000 },
+        "featured": { "type": "boolean" },
+        "legacyProjectId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["folderId", "type", "title", "slug", "status", "isVisible", "displayOrder"]
+    },
+    "ContentTypeDef": {
+      "title": "ContentTypeDef",
+      "description": "Extensible content type metadata and schema definitions",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "maxLength": 60, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "singularLabel": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 500 },
+        "icon": { "type": "string", "maxLength": 40 },
+        "isBuiltIn": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "fieldsSchema": { "type": "array" }
+      },
+      "required": ["key", "name", "singularLabel", "isBuiltIn", "isActive", "displayOrder"]
+    }
+  },
+  "firestore": {
+    "/siteContent/{documentId}": {
+      "schema": { "$ref": "SiteContent" },
+      "description": "Global website content documents"
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "Category" },
+      "description": "Legacy dynamic categories collection (preserved)"
+    },
+    "/tags/{tagId}": {
+      "schema": { "$ref": "Tag" },
+      "description": "Dynamic tags collection"
+    },
+    "/customFields/{fieldId}": {
+      "schema": { "$ref": "CustomFieldDef" },
+      "description": "Custom field definitions for showcase items"
+    },
+    "/pageSections/{sectionId}": {
+      "schema": { "$ref": "PageSection" },
+      "description": "Homepage page builder sections"
+    },
+    "/mediaReferences/{mediaId}": {
+      "schema": { "$ref": "MediaReference" },
+      "description": "External media references library"
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "Project" },
+      "description": "Legacy portfolio engineering project records (preserved)"
+    },
+    "/showcaseFolders/{folderId}": {
+      "schema": { "$ref": "ShowcaseFolder" },
+      "description": "Hierarchical showcase folders"
+    },
+    "/showcaseItems/{itemId}": {
+      "schema": { "$ref": "ShowcaseItem" },
+      "description": "Multi-type portfolio showcase items"
+    },
+    "/contentTypes/{typeId}": {
+      "schema": { "$ref": "ContentTypeDef" },
+      "description": "Custom and built-in content type registry"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "AdminUser" },
+      "description": "Authorized administrator records for RBAC"
+    }
+  }
+}

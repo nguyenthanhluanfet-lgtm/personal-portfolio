@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Portfolio cá nhân - Kỹ thuật, Embedded, IoT và giáo dục STEM.">
+    <title>Nguyễn Thành Luân — Portfolio</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+        :root {
+            --paper: #f4f2ec;
+            --white: #fbfaf7;
+            --ink: #20221f;
+            --muted: #777970;
+            --line: #d8d6ce;
+            --accent: #d65b38;
+            --accent-soft: #f0dfd6;
+            --green: #687b69;
+            --mono: 'DM Mono', monospace;
+            --sans: 'DM Sans', Arial, sans-serif;
+            --serif: 'Playfair Display', Georgia, serif;
+            --page: 1160px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .page-shell {
+            width: min(var(--page), calc(100% - 64px));
+            margin: 0 auto;
+        }
+
+        .mono {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .topbar {
+            height: 76px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .wordmark {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: -.03em;
+        }
+
+        .wordmark-mark {
+            width: 29px;
+            height: 29px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--ink);
+            font-family: var(--serif);
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 34px;
+            color: #555850;
+            font-size: 12px;
+        }
+
+        .nav a {
+            transition: color .2s ease;
+        }
+
+        .nav a:hover,
+        .text-link:hover {
+            color: var(--accent);
+        }
+
+        .nav-contact {
+            border: 1px solid var(--ink);
+            padding: 11px 16px;
+            color: var(--ink) !important;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.45fr) minmax(280px, .72fr);
+            gap: 70px;
+            padding: 92px 0 88px;
+            align-items: end;
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--muted);
+            margin-bottom: 28px;
+        }
+
+        .eyebrow::before {
+            content: '';
+            width: 34px;
+            height: 1px;
+            background: var(--accent);
+        }
+
+        h1 {
+            max-width: 760px;
+            margin: 0;
+            font-size: clamp(58px, 8vw, 104px);
+            line-height: .98;
+            letter-spacing: -.085em;
+            font-weight: 600;
+        }
+
+        h1 span {
+            display: block;
+            color: var(--accent);
+            font-family: var(--serif);
+            font-weight: 500;
+            font-style: italic;
+            letter-spacing: -.065em;
+        }
+
+        .hero-description {
+            max-width: 510px;
+            margin: 34px 0 0;
+            color: #5e6159;
+            font-size: 15px;
+            line-height: 1.85;
+        }
+
+        .hero-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            margin-top: 32px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .primary-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 17px;
+            background: var(--ink);
+            color: var(--white);
+        }
+
+        .primary-link span {
+            color: #e8a18a;
+            font-size: 17px;
+            line-height: 10px;
+        }
+
+        .text-link {
+            border-bottom: 1px solid #a8a89f;
+            padding-bottom: 5px;
+            transition: color .2s ease;
+        }
+
+        .hero-aside {
+            padding-bottom: 5px;
+        }
+
+        .portrait-card {
+            position: relative;
+            min-height: 330px;
+            overflow: hidden;
+            background: #d8d8ce;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .portrait-card::before,
+        .portrait-card::after {
+            content: '';
+            position: absolute;
+            border: 1px solid rgba(32, 34, 31, .18);
+            border-radius: 50%;
+        }
+
+        .portrait-card::before {
+            width: 270px;
+            height: 270px;
+        }
+
+        .portrait-card::after {
+            width: 205px;
+            height: 205px;
+        }
+
+        .portrait-monogram {
+            position: relative;
+            z-index: 1;
+            font-family: var(--serif);
+            font-size: 112px;
+            letter-spacing: -.12em;
+            color: #44483f;
+            transform: translateX(-8px);
+        }
+
+        .portrait-label {
+            position: absolute;
+            left: 17px;
+            bottom: 16px;
+            z-index: 2;
+            color: #4f544b;
+        }
+
+        .side-note {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 18px;
+            color: var(--muted);
+        }
+
+        .side-note span:last-child {
+            color: var(--ink);
+        }
+
+        .ticker {
+            border-top: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+            padding: 17px 0;
+            display: flex;
+            justify-content: space-between;
+            gap: 22px;
+            color: #666960;
+        }
+
+        .ticker span {
+            white-space: nowrap;
+        }
+
+        .ticker b {
+            color: var(--accent);
+            font-weight: 400;
+            padding-right: 9px;
+        }
+
+        section {
+            scroll-margin-top: 35px;
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 30px;
+            margin-bottom: 35px;
+        }
+
+        .section-index {
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: clamp(36px, 5vw, 54px);
+            line-height: 1.05;
+            letter-spacing: -.065em;
+            font-weight: 600;
+        }
+
+        .section-description {
+            max-width: 310px;
+            margin: 0 0 3px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .work-section {
+            padding: 98px 0 105px;
+        }
+
+        .project-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 52px 25px;
+        }
+
+        .project-card:nth-child(3) {
+            grid-column: 1 / -1;
+        }
+
+        .project-art {
+            position: relative;
+            min-height: 300px;
+            overflow: hidden;
+            background: #e4e2da;
+        }
+
+        .project-art.dark {
+            background: #292e2b;
+        }
+
+        .project-art.clay {
+            background: #e8d8cd;
+        }
+
+        .art-number {
+            position: absolute;
+            top: 18px;
+            left: 19px;
+            z-index: 4;
+            color: rgba(32, 34, 31, .65);
+        }
+
+        .dark .art-number {
+            color: rgba(255, 255, 255, .65);
+        }
+
+        /* Artwork 01: a simple temperature-control panel */
+        .control-panel {
+            position: absolute;
+            width: 65%;
+            height: 62%;
+            left: 17%;
+            top: 20%;
+            background: #f7f6f1;
+            border: 1px solid #c9c8be;
+            padding: 20px 23px;
+            box-shadow: 13px 13px 0 rgba(32, 34, 31, .08);
+        }
+
+        .panel-top {
+            display: flex;
+            justify-content: space-between;
+            color: #70746b;
+            font: 9px var(--mono);
+            letter-spacing: .08em;
+        }
+
+        .panel-reading {
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+            margin-top: 23px;
+            font-size: clamp(35px, 5vw, 61px);
+            letter-spacing: -.08em;
+            font-weight: 500;
+        }
+
+        .panel-reading small {
+            font-size: 16px;
+            color: var(--accent);
+        }
+
+        .panel-line {
+            height: 4px;
+            margin-top: 17px;
+            background: #d9d8d0;
+        }
+
+        .panel-line::before {
+            content: '';
+            display: block;
+            width: 64%;
+            height: 4px;
+            background: var(--accent);
+        }
+
+        .panel-bottom {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 17px;
+            color: #777970;
+            font: 8px var(--mono);
+            text-transform: uppercase;
+        }
+
+        /* Artwork 02: relay / smart-home diagram */
+        .circuit-label {
+            position: absolute;
+            top: 26%;
+            left: 12%;
+            color: #d8dfd4;
+            font: 10px var(--mono);
+            letter-spacing: .1em;
+        }
+
+        .circuit-line {
+            position: absolute;
+            height: 1px;
+            background: #879688;
+            transform-origin: left center;
+        }
+
+        .line-a { width: 55%; top: 50%; left: 22%; }
+        .line-b { width: 34%; top: 50%; left: 48%; transform: rotate(-31deg); }
+        .line-c { width: 28%; top: 50%; left: 48%; transform: rotate(31deg); }
+
+        .relay-node {
+            position: absolute;
+            width: 76px;
+            height: 76px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #9cac9d;
+            background: #343d37;
+            color: #e8eee7;
+            font: 10px var(--mono);
+            z-index: 2;
+        }
+
+        .node-one { top: 37%; left: 13%; }
+        .node-two { top: 17%; right: 15%; }
+        .node-three { bottom: 11%; right: 15%; }
+
+        .node-core {
+            position: absolute;
+            top: 39%;
+            left: 44%;
+            width: 90px;
+            height: 90px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #d65b38;
+            color: white;
+            font: 10px var(--mono);
+            z-index: 3;
+        }
+
+        /* Artwork 03: STEM learning process */
+        .learning-board {
+            position: absolute;
+            width: 78%;
+            height: 64%;
+            left: 11%;
+            top: 18%;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .learning-step {
+            position: relative;
+            height: 75%;
+            padding: 13px;
+            border: 1px solid rgba(32, 34, 31, .35);
+            background: rgba(251, 250, 247, .62);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .learning-step:nth-child(2) {
+            height: 100%;
+            background: #d65b38;
+            color: white;
+            border-color: #d65b38;
+        }
+
+        .learning-step:nth-child(3) {
+            height: 84%;
+        }
+
+        .step-no {
+            font: 10px var(--mono);
+        }
+
+        .step-shape {
+            width: 45px;
+            height: 45px;
+            border: 1px solid currentColor;
+            border-radius: 50%;
+            align-self: center;
+            position: relative;
+        }
+
+        .step-shape::before,
+        .step-shape::after {
+            content: '';
+            position: absolute;
+            background: currentColor;
+        }
+
+        .step-shape::before {
+            width: 1px;
+            height: 63px;
+            left: 21px;
+            top: -10px;
+            opacity: .5;
+        }
+
+        .step-shape::after {
+            width: 63px;
+            height: 1px;
+            left: -10px;
+            top: 21px;
+            opacity: .5;
+        }
+
+        .step-title {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .project-info {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding-top: 17px;
+        }
+
+        .project-title {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -.045em;
+        }
+
+        .project-type {
+            margin: 7px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .project-year {
+            color: var(--muted);
+            padding-top: 5px;
+        }
+
+        .about-section {
+            background: #e8e7df;
+            padding: 95px 0 100px;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: .8fr 1.2fr;
+            gap: 100px;
+        }
+
+        .about-lead {
+            max-width: 630px;
+            margin: 0;
+            font-family: var(--serif);
+            font-size: clamp(27px, 3.5vw, 40px);
+            line-height: 1.35;
+            letter-spacing: -.035em;
+        }
+
+        .about-copy {
+            max-width: 600px;
+            margin: 22px 0 0;
+            color: #666960;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .about-details {
+            margin-top: 43px;
+            border-top: 1px solid #c8c8be;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 135px 1fr;
+            gap: 20px;
+            padding: 15px 0;
+            border-bottom: 1px solid #c8c8be;
+            font-size: 12px;
+        }
+
+        .detail-row .mono {
+            color: #81847a;
+        }
+
+        .skills-section {
+            padding: 100px 0 105px;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border-top: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .skill-column {
+            padding: 25px 26px 30px 0;
+        }
+
+        .skill-column + .skill-column {
+            border-left: 1px solid var(--line);
+            padding-left: 26px;
+        }
+
+        .skill-column h3 {
+            margin: 0 0 21px;
+            font-size: 17px;
+            letter-spacing: -.04em;
+        }
+
+        .skill-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px 7px;
+        }
+
+        .skill-list span {
+            padding: 8px 10px;
+            border: 1px solid #d1cfc6;
+            color: #5d6058;
+            font-size: 11px;
+        }
+
+        .contact-section {
+            background: var(--ink);
+            color: var(--white);
+            padding: 78px 0 30px;
+        }
+
+        .contact-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 35px;
+            padding-bottom: 70px;
+        }
+
+        .contact-section .section-index {
+            color: #e58a6c;
+        }
+
+        .contact-section h2 {
+            max-width: 690px;
+            font-size: clamp(48px, 7vw, 82px);
+            letter-spacing: -.08em;
+        }
+
+        .contact-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 23px;
+            border-bottom: 1px solid #85877f;
+            padding: 0 0 12px;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .contact-link span {
+            color: #e58a6c;
+            font-size: 22px;
+        }
+
+        .footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #4a4d48;
+            color: #a5a79f;
+        }
+
+        .footer a:hover {
+            color: white;
+        }
+
+        @media (max-width: 800px) {
+            .page-shell {
+                width: min(100% - 40px, var(--page));
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+                gap: 45px;
+                padding: 70px 0;
+            }
+
+            .hero-aside {
+                max-width: 420px;
+            }
+
+            .portrait-card {
+                min-height: 270px;
+            }
+
+            .about-grid {
+                grid-template-columns: 1fr;
+                gap: 35px;
+            }
+
+            .about-section,
+            .work-section,
+            .skills-section {
+                padding-top: 75px;
+                padding-bottom: 78px;
+            }
+
+            .ticker {
+                overflow: hidden;
+                justify-content: flex-start;
+            }
+
+            .ticker span:nth-child(n+4) {
+                display: none;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .page-shell {
+                width: calc(100% - 36px);
+            }
+
+            .topbar {
+                height: 66px;
+            }
+
+            .nav {
+                gap: 16px;
+                font-size: 11px;
+            }
+
+            .nav a:nth-child(2) {
+                display: none;
+            }
+
+            .nav-contact {
+                padding: 9px 10px;
+            }
+
+            .hero {
+                padding: 58px 0 62px;
+            }
+
+            h1 {
+                font-size: clamp(55px, 15vw, 78px);
+            }
+
+            .hero-description {
+                font-size: 14px;
+            }
+
+            .section-head {
+                display: block;
+            }
+
+            .section-description {
+                margin-top: 15px;
+            }
+
+            .project-grid {
+                grid-template-columns: 1fr;
+                gap: 37px;
+            }
+
+            .project-card:nth-child(3) {
+                grid-column: auto;
+            }
+
+            .project-art {
+                min-height: 250px;
+            }
+
+            .control-panel {
+                width: 76%;
+                left: 12%;
+                padding: 16px;
+            }
+
+            .learning-board {
+                width: 86%;
+                left: 7%;
+                gap: 7px;
+            }
+
+            .learning-step {
+                padding: 9px;
+            }
+
+            .step-title {
+                font-size: 9px;
+            }
+
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .skill-column,
+            .skill-column + .skill-column {
+                padding: 23px 0;
+                border-left: 0;
+            }
+
+            .skill-column + .skill-column {
+                border-top: 1px solid var(--line);
+            }
+
+            .contact-top {
+                display: block;
+                padding-bottom: 52px;
+            }
+
+            .contact-link {
+                margin-top: 35px;
+            }
+
+            .footer {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="page-shell topbar">
+        <a class="wordmark" href="#top" aria-label="Về đầu trang">
+            <span class="wordmark-mark">L.</span>
+            <span>NGUYỄN THÀNH LUÂN</span>
+        </a>
+        <nav class="nav" aria-label="Điều hướng chính">
+            <a href="#work">Dự án</a>
+            <a href="#about">Giới thiệu</a>
+            <a href="#skills">Kỹ năng</a>
+            <a class="nav-contact" href="#contact">Liên hệ ↗</a>
+        </nav>
+    </header>
+
+    <main id="top">
+        <section class="page-shell hero">
+            <div>
+                <div class="eyebrow mono">Portfolio cá nhân / 2026</div>
+                <h1>Học bằng cách<br><span>tạo ra.</span></h1>
+                <p class="hero-description">
+                    Xin chào, mình là Luân — sinh viên Kỹ thuật và Công nghệ, quan tâm đến
+                    hệ thống nhúng, IoT và cách đưa công nghệ vào các hoạt động giáo dục STEM.
+                    Mình thích bắt đầu từ một vấn đề nhỏ, thử nghiệm và hoàn thiện nó thành sản phẩm.
+                </p>
+                <div class="hero-links">
+                    <a class="primary-link" href="#work">Khám phá dự án <span>↘</span></a>
+                    <a class="text-link" href="#about">Một chút về mình</a>
+                </div>
+            </div>
+
+            <aside class="hero-aside">
+                <div class="portrait-card" aria-label="Khung ảnh chân dung có thể thay bằng ảnh cá nhân">
+                    <div class="portrait-monogram">L.</div>
+                    <div class="portrait-label mono">Hình ảnh cá nhân / thay tại đây</div>
+                </div>
+                <div class="side-note mono">
+                    <span>Based in Vietnam</span>
+                    <span>Engineering · Education</span>
+                </div>
+            </aside>
+        </section>
+
+        <div class="page-shell ticker mono" aria-label="Lĩnh vực quan tâm">
+            <span><b>01</b> Embedded systems</span>
+            <span><b>02</b> Internet of Things</span>
+            <span><b>03</b> STEM education</span>
+            <span><b>04</b> Making & learning</span>
+        </div>
+
+        <section class="page-shell work-section" id="work">
+            <div class="section-head">
+                <div>
+                    <div class="section-index mono">01 / Selected work</div>
+                    <h2>Một vài dự án.</h2>
+                </div>
+                <p class="section-description">
+                    Những sản phẩm nhỏ từ quá trình học tập, thực hành và thử nghiệm với phần cứng.
+                </p>
+            </div>
+
+            <div class="project-grid">
+                <article class="project-card">
+                    <div class="project-art">
+                        <span class="art-number mono">PROJECT — 001</span>
+                        <div class="control-panel">
+                            <div class="panel-top"><span>ROOM MONITOR</span><span>01 / LIVE</span></div>
+                            <div class="panel-reading">29.5 <small>°C</small></div>
+                            <div class="panel-line"></div>
+                            <div class="panel-bottom"><span>Temperature</span><span>Auto control</span></div>
+                        </div>
+                    </div>
+                    <div class="project-info">
+                        <div>
+                            <h3 class="project-title">Bộ điều khiển nhiệt độ phòng</h3>
+                            <p class="project-type">Arduino Uno / DHT11 / LCD I2C / Relay</p>
+                        </div>
+                        <span class="project-year mono">2026</span>
+                    </div>
+                </article>
+
+                <article class="project-card">
+                    <div class="project-art dark">
+                        <span class="art-number mono">PROJECT — 002</span>
+                        <div class="circuit-label">ESP32 / SMART HOME SYSTEM</div>
+                        <div class="circuit-line line-a"></div>
+                        <div class="circuit-line line-b"></div>
+                        <div class="circuit-line line-c"></div>
+                        <div class="relay-node node-one">ESP32</div>
+                        <div class="relay-node node-two">LIGHT 01</div>
+                        <div class="relay-node node-three">LIGHT 02</div>
+                        <div class="node-core">Wi-Fi</div>
+                    </div>
+                    <div class="project-info">
+                        <div>
+                            <h3 class="project-title">Điều khiển thiết bị qua Wi-Fi</h3>
+                            <p class="project-type">ESP32 / Web interface / Relay module</p>
+                        </div>
+                        <span class="project-year mono">2026</span>
+                    </div>
+                </article>
+
+                <article class="project-card">
+                    <div class="project-art clay">
+                        <span class="art-number mono">PROJECT — 003</span>
+                        <div class="learning-board">
+                            <div class="learning-step">
+                                <span class="step-no">01</span>
+                                <div class="step-shape"></div>
+                                <span class="step-title">Explore</span>
+                            </div>
+                            <div class="learning-step">
+                                <span class="step-no">02</span>
+                                <div class="step-shape"></div>
+                                <span class="step-title">Build</span>
+                            </div>
+                            <div class="learning-step">
+                                <span class="step-no">03</span>
+                                <div class="step-shape"></div>
+                                <span class="step-title">Reflect</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="project-info">
+                        <div>
+                            <h3 class="project-title">Thiết kế hoạt động học tập STEM</h3>
+                            <p class="project-type">Learning design / Arduino / Project-based learning</p>
+                        </div>
+                        <span class="project-year mono">Ongoing</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="about-section" id="about">
+            <div class="page-shell about-grid">
+                <div>
+                    <div class="section-index mono">02 / About</div>
+                    <h2>Không chỉ học cách dùng công nghệ.</h2>
+                </div>
+                <div>
+                    <p class="about-lead">
+                        Mình muốn hiểu cách mọi thứ hoạt động — rồi tìm cách biến kiến thức đó
+                        thành thứ người khác có thể nhìn thấy, chạm vào và học được.
+                    </p>
+                    <p class="about-copy">
+                        Mình đang theo đuổi hướng giao thoa giữa kỹ thuật và giáo dục. Trong quá trình
+                        học, mình thường tự lắp mạch, viết chương trình, kiểm tra lỗi và ghi lại cách
+                        một hệ thống vận hành. Song song với đó là sự quan tâm đến việc thiết kế bài
+                        học và mô hình STEM có tính thực hành, gần gũi với người học.
+                    </p>
+                    <div class="about-details">
+                        <div class="detail-row">
+                            <span class="mono">Education</span>
+                            <span>Trường Đại học Sư phạm Hà Nội · Kỹ thuật & Công nghệ</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="mono">Focus</span>
+                            <span>Embedded systems, IoT và giáo dục STEM</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="mono">Approach</span>
+                            <span>Thực hành · Thử nghiệm · Chia sẻ kiến thức</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="page-shell skills-section" id="skills">
+            <div class="section-head">
+                <div>
+                    <div class="section-index mono">03 / Toolkit</div>
+                    <h2>Công cụ & kỹ năng.</h2>
+                </div>
+                <p class="section-description">
+                    Một số công nghệ và phương pháp mình thường sử dụng trong quá trình học, làm dự án.
+                </p>
+            </div>
+
+            <div class="skills-grid">
+                <div class="skill-column">
+                    <h3>Hardware & IoT</h3>
+                    <div class="skill-list">
+                        <span>Arduino</span>
+                        <span>ESP32</span>
+                        <span>Sensor</span>
+                        <span>LCD I2C</span>
+                        <span>Relay</span>
+                        <span>Basic circuits</span>
+                    </div>
+                </div>
+                <div class="skill-column">
+                    <h3>Software</h3>
+                    <div class="skill-list">
+                        <span>C / C++</span>
+                        <span>HTML</span>
+                        <span>CSS</span>
+                        <span>Arduino IDE</span>
+                        <span>PlatformIO</span>
+                        <span>Python</span>
+                    </div>
+                </div>
+                <div class="skill-column">
+                    <h3>Education</h3>
+                    <div class="skill-list">
+                        <span>STEM</span>
+                        <span>Project-based learning</span>
+                        <span>Lesson design</span>
+                        <span>Technical writing</span>
+                        <span>Teaching</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="contact-section" id="contact">
+        <div class="page-shell">
+            <div class="contact-top">
+                <div>
+                    <div class="section-index mono">04 / Contact</div>
+                    <h2>Cùng làm điều gì đó thú vị.</h2>
+                </div>
+                <!-- Thay email bên dưới bằng địa chỉ của bạn -->
+                <a class="contact-link" href="mailto:your-email@example.com">
+                    your-email@example.com <span>↗</span>
+                </a>
+            </div>
+            <div class="footer mono">
+                <span>© 2026 Nguyễn Thành Luân</span>
+                <span>Designed with curiosity.</span>
+                <a href="#top">Back to top ↑</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

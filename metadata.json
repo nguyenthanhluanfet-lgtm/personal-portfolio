@@ -1,0 +1,6 @@
+{
+  "name": "Nguyễn Thành Luân — Portfolio & CMS",
+  "description": "Portfolio cá nhân và hệ thống quản trị nội dung CMS xây dựng theo phong cách Swiss Design / Editorial với Cloud Firestore và Firebase Auth.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

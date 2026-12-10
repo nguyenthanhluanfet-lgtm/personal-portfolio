@@ -1,0 +1,207 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalBoundedList(data, field, maxItems) {
+      return !(field in data) || (data[field] is list && data[field].size() <= maxItems);
+    }
+
+    // Admin authentication verification via Firestore RBAC (/admins/{uid})
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Validation Blueprint: ShowcaseFolder
+    function isValidShowcaseFolder(data) {
+      return data.keys().hasAll(['name', 'slug', 'displayOrder', 'isPublic']) &&
+        data.keys().hasOnly([
+          'name', 'slug', 'description', 'icon', 'parentId',
+          'displayOrder', 'isPublic', 'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 120 &&
+        data.slug is string && data.slug.size() > 0 && data.slug.size() <= 140 &&
+        data.slug.matches('^[a-zA-Z0-9_\\-]+$') &&
+        isOptionalString(data, 'description', 1000) &&
+        isOptionalString(data, 'icon', 40) &&
+        isOptionalString(data, 'parentId', 128) &&
+        data.displayOrder is number &&
+        data.isPublic is bool;
+    }
+
+    // Validation Blueprint: ShowcaseItem
+    function isValidShowcaseItem(data) {
+      return data.keys().hasAll(['folderId', 'type', 'title', 'slug', 'status', 'isVisible', 'displayOrder']) &&
+        data.keys().hasOnly([
+          'folderId', 'type', 'title', 'slug', 'summary', 'status', 'isVisible', 'displayOrder',
+          'coverImageUrl', 'coverImageOriginalUrl', 'galleryUrls', 'documentUrl', 'documentOriginalUrl',
+          'year', 'timePeriod', 'role', 'technologies', 'tags', 'githubUrl', 'demoUrl', 'videoUrl',
+          'featured', 'artType', 'issuer', 'issueDate', 'credentialId', 'verifyUrl', 'organization',
+          'result', 'externalUrl', 'customData', 'customFields', 'content', 'blocks', 'seo',
+          'legacyProjectId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.folderId is string && data.folderId.size() > 0 && data.folderId.size() <= 128 &&
+        data.type is string && data.type.size() > 0 && data.type.size() <= 60 &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 240 &&
+        data.slug is string && data.slug.size() > 0 && data.slug.size() <= 160 &&
+        data.slug.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.status in ['draft', 'published', 'archived'] &&
+        data.isVisible is bool &&
+        data.displayOrder is number &&
+        isOptionalString(data, 'summary', 2000) &&
+        isOptionalString(data, 'coverImageUrl', 2000) &&
+        isOptionalString(data, 'coverImageOriginalUrl', 2000) &&
+        isOptionalString(data, 'documentUrl', 2000) &&
+        isOptionalString(data, 'documentOriginalUrl', 2000) &&
+        isOptionalString(data, 'year', 60) &&
+        isOptionalString(data, 'timePeriod', 120) &&
+        isOptionalString(data, 'role', 200) &&
+        isOptionalString(data, 'githubUrl', 2000) &&
+        isOptionalString(data, 'demoUrl', 2000) &&
+        isOptionalString(data, 'videoUrl', 2000) &&
+        isOptionalString(data, 'artType', 40) &&
+        isOptionalString(data, 'issuer', 240) &&
+        isOptionalString(data, 'issueDate', 60) &&
+        isOptionalString(data, 'credentialId', 160) &&
+        isOptionalString(data, 'verifyUrl', 2000) &&
+        isOptionalString(data, 'organization', 240) &&
+        isOptionalString(data, 'result', 300) &&
+        isOptionalString(data, 'externalUrl', 2000) &&
+        isOptionalString(data, 'content', 100000) &&
+        isOptionalString(data, 'legacyProjectId', 128) &&
+        isOptionalBoundedList(data, 'galleryUrls', 30) &&
+        isOptionalBoundedList(data, 'technologies', 30) &&
+        isOptionalBoundedList(data, 'tags', 30) &&
+        isOptionalBoundedList(data, 'customData', 40) &&
+        isOptionalBoundedList(data, 'blocks', 100);
+    }
+
+    // Validation Blueprint: ContentTypeDef
+    function isValidContentType(data) {
+      return data.keys().hasAll(['key', 'name', 'singularLabel', 'isBuiltIn', 'isActive', 'displayOrder']) &&
+        data.keys().hasOnly([
+          'key', 'name', 'singularLabel', 'description', 'icon',
+          'isBuiltIn', 'isActive', 'displayOrder', 'fieldsSchema',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.key is string && data.key.size() > 0 && data.key.size() <= 60 &&
+        data.key.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 120 &&
+        data.singularLabel is string && data.singularLabel.size() > 0 && data.singularLabel.size() <= 60 &&
+        isOptionalString(data, 'description', 500) &&
+        isOptionalString(data, 'icon', 40) &&
+        data.isBuiltIn is bool &&
+        data.isActive is bool &&
+        data.displayOrder is number &&
+        isOptionalBoundedList(data, 'fieldsSchema', 30);
+    }
+
+    function isPublicShowcaseFolder(folderId) {
+      return isValidId(folderId) &&
+        exists(/databases/$(database)/documents/showcaseFolders/$(folderId)) &&
+        get(/databases/$(database)/documents/showcaseFolders/$(folderId)).data.isPublic == true;
+    }
+
+    function isPublicShowcaseItem(data) {
+      return ('status' in data) && data.status == 'published' &&
+        ('isVisible' in data) && data.isVisible == true &&
+        ('folderId' in data) && isPublicShowcaseFolder(data.folderId);
+    }
+
+    // 1. Site Content (main website texts, sections)
+    match /siteContent/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if false;
+      allow create, update, delete: if isValidId(docId) && isAdmin();
+    }
+
+    // 2. Dynamic Categories (Legacy preserved)
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isValidId(categoryId) && isAdmin();
+    }
+
+    // 3. Dynamic Tags
+    match /tags/{tagId} {
+      allow read: if true;
+      allow write: if isValidId(tagId) && isAdmin();
+    }
+
+    // 4. Custom Field Definitions
+    match /customFields/{fieldId} {
+      allow read: if true;
+      allow write: if isValidId(fieldId) && isAdmin();
+    }
+
+    // 5. Page Sections
+    match /pageSections/{sectionId} {
+      allow read: if true;
+      allow write: if isValidId(sectionId) && isAdmin();
+    }
+
+    // 6. Media References Library (Admin private catalog)
+    match /mediaReferences/{mediaId} {
+      allow read, write: if isValidId(mediaId) && isAdmin();
+    }
+
+    // 7. Projects Collection (Legacy preserved)
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (resource.data.status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create, update, delete: if isValidId(projectId) && isAdmin();
+    }
+
+    // 8. Showcase Folders (Hierarchical competency folders)
+    match /showcaseFolders/{folderId} {
+      allow get: if isValidId(folderId) && (resource.data.isPublic == true || isAdmin());
+      allow list: if resource.data.isPublic == true || isAdmin();
+      allow create, update: if isValidId(folderId) && isAdmin() && isValidShowcaseFolder(incoming());
+      allow delete: if isValidId(folderId) && isAdmin();
+    }
+
+    // 9. Showcase Items (Multi-type competency items)
+    match /showcaseItems/{itemId} {
+      allow get: if isValidId(itemId) && (isPublicShowcaseItem(resource.data) || isAdmin());
+      allow list: if isPublicShowcaseItem(resource.data) || isAdmin();
+      allow create, update: if isValidId(itemId) && isAdmin() && isValidShowcaseItem(incoming());
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    // 10. Content Types Registry
+    match /contentTypes/{typeId} {
+      allow get: if isValidId(typeId) && (resource.data.isActive == true || isAdmin());
+      allow list: if resource.data.isActive == true || isAdmin();
+      allow create, update: if isValidId(typeId) && isAdmin() && isValidContentType(incoming());
+      allow delete: if isValidId(typeId) && isAdmin();
+    }
+
+    // 11. Admins Collection (RBAC lookup)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isSignedIn() && (request.auth.uid == adminId || isAdmin());
+      allow list: if false;
+      allow write: if isValidId(adminId) && isAdmin();
+    }
+  }
+}

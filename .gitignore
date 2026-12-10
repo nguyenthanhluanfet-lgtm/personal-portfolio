@@ -1,0 +1,32 @@
+# Dependencies & Build Outputs
+node_modules/
+build/
+dist/
+coverage/
+
+# Environment & Local Secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Firebase & Cloud Credentials (NEVER commit service account keys)
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+*.credentials.json
+*.pem
+*.key
+*.p12
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+
+# CMS Backups & User Exports
+portfolio-backup-*.json
+
+# OS, Editor & Test Artifacts
+.DS_Store
+*.log
+.playwright-cli/
+.aistudio/
+walkthrough.md
