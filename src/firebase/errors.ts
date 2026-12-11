@@ -63,15 +63,33 @@ export function getFriendlyFirestoreMessage(
   fallback = 'Đã xảy ra lỗi khi tải dữ liệu. Vui lòng thử lại.'
 ): string {
   const rawMessage = error instanceof Error ? error.message : String(error || '');
+  const code = typeof error === 'object' && error !== null ? (error as { code?: unknown }).code : undefined;
+  const codeStr = typeof code === 'string' ? code.toLowerCase() : '';
 
-  if (isPermissionError(error, rawMessage)) {
+  if (codeStr === 'auth/unauthorized-domain' || rawMessage.toLowerCase().includes('unauthorized-domain')) {
+    return 'Tên miền hiện tại chưa được cấp phép trong Firebase Auth (Authorized Domains). Vui lòng thêm tên miền của bạn vào Authentication > Settings > Authorized domains trong Firebase Console.';
+  }
+
+  if (codeStr === 'api_key_http_referrer_blocked' || rawMessage.toUpperCase().includes('API_KEY_HTTP_REFERRER_BLOCKED') || rawMessage.toLowerCase().includes('referer') || rawMessage.toLowerCase().includes('referrer')) {
+    return 'Google Cloud API Key đang chặn tên miền mới do cấu hình HTTP Referrer restrictions. Vui lòng cập nhật cấu hình API Key trong Google Cloud Console (APIs & Services > Credentials).';
+  }
+
+  if (codeStr === 'permission-denied' || isPermissionError(error, rawMessage)) {
     return operationType === OperationType.GET || operationType === OperationType.LIST
       ? 'Không đủ quyền truy cập dữ liệu. Vui lòng kiểm tra quyền quản trị của tài khoản.'
-      : 'Không đủ quyền thực hiện thao tác dữ liệu. Vui lòng kiểm tra quyền quản trị của tài khoản.';
+      : 'Không đủ quyền thực hiện thao tác dữ liệu. Vui lòng kiểm tra tài khoản Admin hoặc quy tắc bảo mật Firestore Rules.';
   }
 
   if (isNetworkOrUnavailableError(error, rawMessage)) {
     return 'Không thể kết nối máy chủ dữ liệu. Vui lòng kiểm tra kết nối mạng và thử lại.';
+  }
+
+  if (codeStr === 'invalid-argument') {
+    return 'Dữ liệu gửi lên chưa hợp lệ hoặc chứa giá trị không được Firestore hỗ trợ (Mã lỗi: invalid-argument).';
+  }
+
+  if (code && typeof code === 'string') {
+    return `${fallback} (Mã lỗi: ${code})`;
   }
 
   return fallback;

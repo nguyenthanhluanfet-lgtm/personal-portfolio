@@ -135,14 +135,23 @@ export function mergeSiteContentWithDefaults(raw?: Partial<SiteContent> | null):
   };
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== 'object') return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
 /**
  * Strips `undefined` values recursively because Firestore rejects `undefined` field values.
+ * Preserves non-plain objects (such as Firestore FieldValue/serverTimestamp, Timestamp, Date).
  */
 export function stripUndefinedDeep<T>(value: T): T {
   if (Array.isArray(value)) {
-    return value.map((item) => stripUndefinedDeep(item)) as unknown as T;
+    return value
+      .filter((item) => item !== undefined)
+      .map((item) => stripUndefinedDeep(item)) as unknown as T;
   }
-  if (value !== null && typeof value === 'object') {
+  if (isPlainObject(value)) {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value)) {
       if (v !== undefined) {

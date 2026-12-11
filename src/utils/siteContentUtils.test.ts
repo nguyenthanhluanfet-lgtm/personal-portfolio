@@ -4,6 +4,7 @@ import {
   buildSectionPatchPayload,
   hasSiteSectionChanges,
   mergeSiteContentWithDefaults,
+  stripUndefinedDeep,
 } from './siteContentUtils.ts';
 
 test('mergeSiteContentWithDefaults preserves legacy string skills and paragraphs seamlessly', () => {
@@ -71,4 +72,32 @@ test('hasSiteSectionChanges detects edits accurately per section', () => {
   assert.equal(hasSiteSectionChanges('home', saved, draft), true);
   assert.equal(hasSiteSectionChanges('about', saved, draft), false);
   assert.equal(hasSiteSectionChanges('footer', saved, draft), false);
+});
+
+test('stripUndefinedDeep removes nested undefined values and preserves non-plain class instances', () => {
+  class MockServerTimestamp {
+    readonly _methodName = 'serverTimestamp';
+  }
+  const sentinel = new MockServerTimestamp();
+  const payload = {
+    title: 'Test Post',
+    seo: {
+      metaTitle: undefined,
+      metaDescription: undefined,
+      ogImage: undefined,
+    },
+    blocks: [
+      { id: 'b1', type: 'image', url: 'https://example.com/a.png', caption: undefined },
+      undefined,
+    ],
+    updatedAt: sentinel,
+  };
+
+  const cleaned = stripUndefinedDeep(payload);
+  assert.equal(cleaned.title, 'Test Post');
+  assert.deepEqual(cleaned.seo, {});
+  assert.equal(cleaned.blocks.length, 1);
+  assert.equal('caption' in (cleaned.blocks[0] as Record<string, unknown>), false);
+  assert.equal(cleaned.updatedAt, sentinel);
+  assert.ok(cleaned.updatedAt instanceof MockServerTimestamp);
 });

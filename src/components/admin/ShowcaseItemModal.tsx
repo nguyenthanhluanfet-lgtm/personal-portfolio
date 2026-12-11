@@ -296,13 +296,27 @@ export const ShowcaseItemModal: React.FC<ShowcaseItemModalProps> = ({
 
     const finalStatus = overrideStatus || status;
 
+    const finalSlug = slugify(slug.trim());
+    if (!finalSlug) {
+      setError('Slug URL phải chứa ít nhất một ký tự chữ cái hoặc số hợp lệ.');
+      setActiveTab('main');
+      setSaving(false);
+      return;
+    }
+
+    const seoPayload: { metaTitle?: string; metaDescription?: string; ogImage?: string } = {};
+    if (metaTitle.trim()) seoPayload.metaTitle = metaTitle.trim();
+    if (metaDescription.trim()) seoPayload.metaDescription = metaDescription.trim();
+    const resolvedOgImage = ogImage.trim() || coverImageUrl.trim();
+    if (resolvedOgImage) seoPayload.ogImage = resolvedOgImage;
+
     try {
       await onSave({
         id: item?.id,
         folderId,
         type,
         title: title.trim(),
-        slug: slugify(slug.trim()),
+        slug: finalSlug,
         summary: summary.trim(),
         status: finalStatus,
         isVisible,
@@ -333,11 +347,7 @@ export const ShowcaseItemModal: React.FC<ShowcaseItemModalProps> = ({
         customFields: fieldValues,
         content: markdownContent.trim() || undefined,
         blocks: blocks.length > 0 ? blocks : undefined,
-        seo: {
-          metaTitle: metaTitle.trim() || undefined,
-          metaDescription: metaDescription.trim() || undefined,
-          ogImage: ogImage.trim() || coverImageUrl.trim() || undefined,
-        },
+        seo: Object.keys(seoPayload).length > 0 ? seoPayload : undefined,
         legacyProjectId: item?.legacyProjectId,
       });
       onClose();

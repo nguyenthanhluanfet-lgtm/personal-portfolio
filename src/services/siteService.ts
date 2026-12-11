@@ -244,7 +244,7 @@ export async function saveCategory(
   }
 
   try {
-    await setDoc(catRef, payload, { merge: true });
+    await setDoc(catRef, stripUndefinedDeep(payload), { merge: true });
     return catRef.id;
   } catch (error) {
     handleFirestoreError(
@@ -426,7 +426,7 @@ export async function saveCustomFieldDef(
   };
 
   try {
-    await setDoc(fieldRef, payload, { merge: true });
+    await setDoc(fieldRef, stripUndefinedDeep(payload), { merge: true });
     return fieldRef.id;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, `${CUSTOM_FIELDS_PATH}/${fieldRef.id}`);
@@ -541,7 +541,7 @@ export async function saveMediaReference(
   };
 
   try {
-    await setDoc(ref, payload, { merge: true });
+    await setDoc(ref, stripUndefinedDeep(payload), { merge: true });
     return ref.id;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, `${MEDIA_REFS_PATH}/${ref.id}`);
@@ -681,10 +681,16 @@ export async function saveProject(
   }
   if (projectData.content) cleanData.content = projectData.content;
   if (projectData.blocks && projectData.blocks.length > 0) {
-    cleanData.blocks = projectData.blocks;
+    cleanData.blocks = stripUndefinedDeep(projectData.blocks);
   }
-  if (projectData.customFields) cleanData.customFields = projectData.customFields;
-  if (projectData.seo) cleanData.seo = projectData.seo;
+  if (projectData.customFields) {
+    const cleanedCustom = stripUndefinedDeep(projectData.customFields);
+    if (Object.keys(cleanedCustom).length > 0) cleanData.customFields = cleanedCustom;
+  }
+  if (projectData.seo) {
+    const cleanedSeo = stripUndefinedDeep(projectData.seo);
+    if (Object.keys(cleanedSeo).length > 0) cleanData.seo = cleanedSeo;
+  }
   if (projectData.githubUrl) cleanData.githubUrl = projectData.githubUrl;
   if (projectData.videoUrl) cleanData.videoUrl = projectData.videoUrl;
   if (projectData.artType) cleanData.artType = projectData.artType;
@@ -694,7 +700,7 @@ export async function saveProject(
   }
 
   try {
-    await setDoc(projectRef, cleanData, { merge: true });
+    await setDoc(projectRef, stripUndefinedDeep(cleanData), { merge: true });
     return projectRef.id;
   } catch (error) {
     handleFirestoreError(
@@ -722,26 +728,28 @@ function serializeShowcaseFolderPayload(
   folderData: Omit<ShowcaseFolder, 'id'> & { id?: string },
   isUpdate: boolean
 ): Record<string, any> {
+  const orderNum = Number(folderData.displayOrder);
   const payload: Record<string, any> = {
     name: folderData.name.trim(),
     slug: folderData.slug.trim(),
     description: (folderData.description || '').trim(),
     icon: folderData.icon || 'folder',
     parentId: folderData.parentId ? folderData.parentId : null,
-    displayOrder: Number(folderData.displayOrder) || 1,
+    displayOrder: Number.isFinite(orderNum) && orderNum > 0 ? orderNum : 1,
     isPublic: folderData.isPublic !== false,
     updatedAt: serverTimestamp(),
   };
   if (!isUpdate) {
     payload.createdAt = serverTimestamp();
   }
-  return payload;
+  return stripUndefinedDeep(payload);
 }
 
 function serializeShowcaseItemPayload(
   item: Omit<ShowcaseItem, 'id'> & { id?: string },
   isUpdate: boolean
 ): Record<string, any> {
+  const orderNum = Number(item.displayOrder);
   const payload: Record<string, any> = {
     folderId: item.folderId,
     type: item.type || 'project',
@@ -750,7 +758,7 @@ function serializeShowcaseItemPayload(
     summary: (item.summary || '').trim(),
     status: item.status || 'draft',
     isVisible: item.isVisible !== false,
-    displayOrder: Number(item.displayOrder) || 1,
+    displayOrder: Number.isFinite(orderNum) && orderNum > 0 ? orderNum : 1,
     updatedAt: serverTimestamp(),
   };
 
@@ -776,19 +784,31 @@ function serializeShowcaseItemPayload(
   if (item.organization) payload.organization = item.organization;
   if (item.result) payload.result = item.result;
   if (item.externalUrl) payload.externalUrl = item.externalUrl;
-  if (item.customData && item.customData.length > 0) payload.customData = item.customData;
-  if (item.customFields && Object.keys(item.customFields).length > 0) {
-    payload.customFields = item.customFields;
+  if (item.customData && item.customData.length > 0) {
+    payload.customData = stripUndefinedDeep(item.customData);
+  }
+  if (item.customFields) {
+    const cleanedCustom = stripUndefinedDeep(item.customFields);
+    if (Object.keys(cleanedCustom).length > 0) {
+      payload.customFields = cleanedCustom;
+    }
   }
   if (item.content) payload.content = item.content;
-  if (item.blocks && item.blocks.length > 0) payload.blocks = item.blocks;
-  if (item.seo) payload.seo = item.seo;
+  if (item.blocks && item.blocks.length > 0) {
+    payload.blocks = stripUndefinedDeep(item.blocks);
+  }
+  if (item.seo) {
+    const cleanedSeo = stripUndefinedDeep(item.seo);
+    if (Object.keys(cleanedSeo).length > 0) {
+      payload.seo = cleanedSeo;
+    }
+  }
   if (item.legacyProjectId) payload.legacyProjectId = item.legacyProjectId;
 
   if (!isUpdate) {
     payload.createdAt = serverTimestamp();
   }
-  return payload;
+  return stripUndefinedDeep(payload);
 }
 
 export async function getContentTypes(isAdmin: boolean = false): Promise<ContentTypeDef[]> {
@@ -837,7 +857,7 @@ export async function saveContentType(
   }
 
   try {
-    await setDoc(ctRef, payload, { merge: true });
+    await setDoc(ctRef, stripUndefinedDeep(payload), { merge: true });
     return ctRef.id;
   } catch (error) {
     handleFirestoreError(
@@ -1504,7 +1524,7 @@ export async function importPortfolioJson(jsonStr: string): Promise<{ success: b
         if (proj.videoUrl) pData.videoUrl = proj.videoUrl;
         if (proj.artType) pData.artType = proj.artType;
 
-        batch.set(projRef, pData, { merge: true });
+        batch.set(projRef, stripUndefinedDeep(pData), { merge: true });
       }
     }
 

@@ -227,6 +227,12 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
 
     const finalStatus = overrideStatus || status;
 
+    const seoPayload: { metaTitle?: string; metaDescription?: string; ogImage?: string } = {};
+    if (metaTitle.trim()) seoPayload.metaTitle = metaTitle.trim();
+    if (metaDescription.trim()) seoPayload.metaDescription = metaDescription.trim();
+    const resolvedOgImage = ogImage.trim() || coverImageUrl.trim();
+    if (resolvedOgImage) seoPayload.ogImage = resolvedOgImage;
+
     try {
       await onSave({
         id: project?.id,
@@ -252,11 +258,7 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
         githubUrl: githubUrl.trim() || undefined,
         videoUrl: videoUrl.trim() || undefined,
         customFields: fieldValues,
-        seo: {
-          metaTitle: metaTitle.trim() || undefined,
-          metaDescription: metaDescription.trim() || undefined,
-          ogImage: ogImage.trim() || coverImageUrl.trim() || undefined,
-        },
+        seo: Object.keys(seoPayload).length > 0 ? seoPayload : undefined,
       });
       onClose();
     } catch (err: any) {

@@ -54,4 +54,10 @@ test('formatSafeErrorMessage preserves FirestoreAppError and explicit validation
     formatSafeErrorMessage(validationErr),
     'Slug thư mục "iot" đã tồn tại. Vui lòng chọn slug khác.'
   );
+
+  const invalidArgErr = Object.assign(new Error('Unsupported field value: undefined'), {
+    code: 'invalid-argument',
+  });
+  const invalidMsg = getFriendlyFirestoreMessage(invalidArgErr, OperationType.CREATE);
+  assert.ok(invalidMsg.includes('invalid-argument'));
 });
