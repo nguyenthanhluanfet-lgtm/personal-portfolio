@@ -1,15 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ContentTypeDef,
   CustomFieldDef,
   Project,
   ShowcaseFolder,
   ShowcaseItem,
+  SiteContent,
 } from '../types/portfolio';
 import {
   getContentTypes,
   getCustomFieldDefs,
   getShowcaseItemBySlug,
+  getSiteContentPublic,
 } from '../services/siteService';
 import {
   getFolderBreadcrumb,
@@ -32,73 +34,93 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onBack }) =>
   const [folders, setFolders] = useState<ShowcaseFolder[]>([]);
   const [contentTypes, setContentTypes] = useState<ContentTypeDef[]>([]);
   const [customFields, setCustomFields] = useState<CustomFieldDef[]>([]);
+  const [siteContent, setSiteContent] = useState<SiteContent | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
-    let isMounted = true;
+    const reqId = ++requestIdRef.current;
     async function loadData() {
       setLoading(true);
       setNotFound(false);
       try {
-        const [result, types, fields] = await Promise.all([
+        const [result, types, fields, siteRes] = await Promise.all([
           getShowcaseItemBySlug(slug, isAdmin),
           getContentTypes(isAdmin).catch(() => []),
           getCustomFieldDefs().catch(() => []),
+          getSiteContentPublic(),
         ]);
 
-        if (isMounted) {
-          if (result && result.item) {
-            const loaded = result.item;
-            setItem(loaded);
-            setFolders(result.folders || []);
-            setContentTypes(types || []);
-            setCustomFields(fields || []);
+        if (reqId !== requestIdRef.current) return;
 
-            // SEO Document title & meta description
-            const pageTitle = loaded.seo?.metaTitle || `${loaded.title} — Nguyễn Thành Luân`;
-            document.title = pageTitle;
+        setSiteContent(siteRes.content);
 
-            const descContent = loaded.seo?.metaDescription || loaded.summary || '';
-            if (descContent) {
-              let metaDesc = document.querySelector('meta[name="description"]');
-              if (!metaDesc) {
-                metaDesc = document.createElement('meta');
-                metaDesc.setAttribute('name', 'description');
-                document.head.appendChild(metaDesc);
-              }
-              metaDesc.setAttribute('content', descContent);
+        if (result && result.item) {
+          const loaded = result.item;
+          setItem(loaded);
+          setFolders(result.folders || []);
+          setContentTypes(types || []);
+          setCustomFields(fields || []);
+
+          // SEO Document title & meta description
+          const pageTitle = loaded.seo?.metaTitle || `${loaded.title} — ${siteRes.content.hero.displayName || 'Nguyễn Thành Luân'}`;
+          document.title = pageTitle;
+
+          const descContent = loaded.seo?.metaDescription || loaded.summary || '';
+          if (descContent) {
+            let metaDesc = document.querySelector('meta[name="description"]');
+            if (!metaDesc) {
+              metaDesc = document.createElement('meta');
+              metaDesc.setAttribute('name', 'description');
+              document.head.appendChild(metaDesc);
             }
-          } else {
-            setNotFound(true);
+            metaDesc.setAttribute('content', descContent);
           }
+        } else {
+          setNotFound(true);
         }
       } catch (err) {
         if (import.meta.env.DEV) {
           console.error('Error loading showcase detail:', err);
         }
-        if (isMounted) setNotFound(true);
+        if (reqId === requestIdRef.current) setNotFound(true);
       } finally {
-        if (isMounted) setLoading(false);
+        if (reqId === requestIdRef.current) setLoading(false);
       }
     }
     loadData();
     window.scrollTo(0, 0);
 
     return () => {
-      isMounted = false;
+      requestIdRef.current += 1;
       document.title = 'Nguyễn Thành Luân — Portfolio & CMS';
     };
   }, [slug, isAdmin]);
 
   if (loading) {
     return (
-      <div>
-        <Header onNavigateHome={onBack} isDetailPage={true} />
-        <div className="page-shell" style={{ padding: '120px 0', textAlign: 'center' }}>
-          <div className="mono" style={{ color: 'var(--muted)' }}>
-            Đang tải chi tiết hồ sơ...
+      <div aria-busy="true" aria-label="Đang tải chi tiết hồ sơ">
+        <header className="page-shell topbar">
+          <div className="wordmark" aria-hidden="true">
+            <span
+              className="wordmark-mark swiss-skeleton-block"
+              style={{ borderColor: 'var(--line)' }}
+            />
+            <span className="swiss-skeleton-block" style={{ width: '160px', height: '13px' }} />
           </div>
+          <nav className="nav" aria-hidden="true">
+            <span className="swiss-skeleton-block" style={{ width: '48px', height: '12px' }} />
+            <span className="swiss-skeleton-block" style={{ width: '68px', height: '12px' }} />
+            <span className="swiss-skeleton-block" style={{ width: '56px', height: '12px' }} />
+            <span className="swiss-skeleton-block" style={{ width: '92px', height: '36px' }} />
+          </nav>
+        </header>
+        <div className="page-shell" style={{ padding: '72px 0 96px' }}>
+          <div className="swiss-skeleton-block" style={{ width: '210px', height: '12px', marginBottom: '20px' }} />
+          <div className="swiss-skeleton-block" style={{ width: '68%', height: '48px', marginBottom: '16px' }} />
+          <div className="swiss-skeleton-block" style={{ width: '52%', height: '18px', marginBottom: '36px' }} />
+          <div className="swiss-skeleton-block" style={{ width: '100%', height: '320px' }} />
         </div>
       </div>
     );
@@ -107,7 +129,12 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onBack }) =>
   if (notFound || !item) {
     return (
       <div>
-        <Header onNavigateHome={onBack} isDetailPage={true} />
+        <Header
+          onNavigateHome={onBack}
+          isDetailPage={true}
+          brandName={siteContent?.hero.displayName}
+          monogram={siteContent?.hero.monogram}
+        />
         <div className="page-shell" style={{ padding: '100px 0' }}>
           <div className="breadcrumb-nav">
             <button
@@ -182,7 +209,12 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onBack }) =>
 
   return (
     <div>
-      <Header onNavigateHome={onBack} isDetailPage={true} />
+      <Header
+        onNavigateHome={onBack}
+        isDetailPage={true}
+        brandName={siteContent?.hero.displayName}
+        monogram={siteContent?.hero.monogram}
+      />
 
       <main className="page-shell">
         {/* Detail Hero Header */}
@@ -637,8 +669,8 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onBack }) =>
       <footer className="contact-section" style={{ marginTop: '40px', padding: '40px 0 24px' }}>
         <div className="page-shell">
           <div className="footer mono" style={{ borderTop: 'none', paddingTop: 0 }}>
-            <span>© 2026 Nguyễn Thành Luân</span>
-            <span>Personal Competency Portfolio & CMS</span>
+            <span>{siteContent?.footer.copyright || '© 2026 Nguyễn Thành Luân'}</span>
+            <span>{siteContent?.footer.tagline || 'Personal Competency Portfolio & CMS'}</span>
             <a
               href="#top"
               onClick={(e) => {
@@ -646,7 +678,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onBack }) =>
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
             >
-              Back to top ↑
+              {siteContent?.footer.backToTopText || 'Back to top ↑'}
             </a>
           </div>
         </div>

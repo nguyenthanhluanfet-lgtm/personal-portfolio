@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ContentTypeDef,
   PageSection,
@@ -8,13 +8,13 @@ import {
   Tag,
 } from '../types/portfolio';
 import {
+  DEFAULT_PAGE_SECTIONS,
   getContentTypes,
   getPageSections,
   getPublicShowcaseData,
-  getSiteContent,
+  getSiteContentPublic,
   getTags,
 } from '../services/siteService';
-import { DEFAULT_SITE_CONTENT } from '../data/defaultData';
 import { Header } from '../components/public/Header';
 import { Hero } from '../components/public/Hero';
 import { Ticker } from '../components/public/Ticker';
@@ -28,67 +28,149 @@ interface PublicPortfolioProps {
   onSelectProject: (slug: string, type?: string) => void;
 }
 
+const PortfolioLoadingSkeleton: React.FC = () => (
+  <div id="top" aria-busy="true" aria-label="Đang tải dữ liệu portfolio">
+    <header className="page-shell topbar">
+      <div className="wordmark" aria-hidden="true">
+        <span
+          className="wordmark-mark swiss-skeleton-block"
+          style={{ borderColor: 'var(--line)' }}
+        />
+        <span className="swiss-skeleton-block" style={{ width: '160px', height: '13px' }} />
+      </div>
+      <nav className="nav" aria-hidden="true">
+        <span className="swiss-skeleton-block" style={{ width: '48px', height: '12px' }} />
+        <span className="swiss-skeleton-block" style={{ width: '68px', height: '12px' }} />
+        <span className="swiss-skeleton-block" style={{ width: '56px', height: '12px' }} />
+        <span className="swiss-skeleton-block" style={{ width: '92px', height: '36px' }} />
+      </nav>
+    </header>
+
+    <main>
+      <section className="page-shell hero">
+        <div>
+          <div
+            className="swiss-skeleton-block"
+            style={{ width: '180px', height: '12px', marginBottom: '28px' }}
+          />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '640px' }}>
+            <div className="swiss-skeleton-block" style={{ width: '88%', height: '64px' }} />
+            <div className="swiss-skeleton-block" style={{ width: '56%', height: '64px' }} />
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: '480px', marginTop: '34px' }}>
+            <div className="swiss-skeleton-block" style={{ width: '100%', height: '14px' }} />
+            <div className="swiss-skeleton-block" style={{ width: '92%', height: '14px' }} />
+            <div className="swiss-skeleton-block" style={{ width: '70%', height: '14px' }} />
+          </div>
+          <div className="hero-links">
+            <div className="swiss-skeleton-block" style={{ width: '158px', height: '46px' }} />
+            <div className="swiss-skeleton-block" style={{ width: '110px', height: '18px' }} />
+          </div>
+        </div>
+
+        <aside className="hero-aside">
+          <div
+            className="portrait-card swiss-skeleton-block"
+            style={{ background: '#e5e2d9' }}
+          />
+          <div className="side-note" style={{ marginTop: '14px' }}>
+            <span className="swiss-skeleton-block" style={{ width: '95px', height: '11px' }} />
+            <span className="swiss-skeleton-block" style={{ width: '125px', height: '11px' }} />
+          </div>
+        </aside>
+      </section>
+
+      <section className="page-shell" style={{ paddingBottom: '72px' }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+            gap: '22px',
+          }}
+        >
+          {[0, 1, 2].map((idx) => (
+            <div key={idx} className="swiss-skeleton-card">
+              <div className="swiss-skeleton-block" style={{ width: '100%', height: '160px' }} />
+              <div className="swiss-skeleton-block" style={{ width: '38%', height: '11px' }} />
+              <div className="swiss-skeleton-block" style={{ width: '82%', height: '20px' }} />
+              <div className="swiss-skeleton-block" style={{ width: '65%', height: '13px' }} />
+            </div>
+          ))}
+        </div>
+      </section>
+    </main>
+  </div>
+);
+
 export const PublicPortfolio: React.FC<PublicPortfolioProps> = ({ onSelectProject }) => {
-  const [content, setContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT);
+  const [content, setContent] = useState<SiteContent | null>(null);
   const [showcaseFolders, setShowcaseFolders] = useState<ShowcaseFolder[]>([]);
   const [showcaseItems, setShowcaseItems] = useState<ShowcaseItem[]>([]);
   const [contentTypes, setContentTypes] = useState<ContentTypeDef[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
-  const [sections, setSections] = useState<PageSection[]>([]);
+  const [sections, setSections] = useState<PageSection[] | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [connectionWarning, setConnectionWarning] = useState<boolean>(false);
 
-  useEffect(() => {
-    let isMounted = true;
-    async function loadData() {
-      try {
-        const [siteData, showcaseData, typeList, tagList, secList] = await Promise.all([
-          getSiteContent(),
-          getPublicShowcaseData(),
-          getContentTypes(false),
-          getTags(),
-          getPageSections(),
-        ]);
-        if (isMounted) {
-          setContent(siteData);
-          setShowcaseFolders(showcaseData.folders || []);
-          setShowcaseItems(showcaseData.items || []);
-          setContentTypes(typeList || []);
-          setTags(tagList || []);
-          setSections(secList || []);
-        }
-      } catch (err) {
-        if (import.meta.env.DEV) {
-          console.error('Error loading portfolio data:', err);
-        }
-      } finally {
-        if (isMounted) setLoading(false);
+  const requestIdRef = useRef(0);
+
+  const loadData = useCallback(async () => {
+    const reqId = ++requestIdRef.current;
+    setLoading(true);
+    setConnectionWarning(false);
+
+    try {
+      const [siteResult, showcaseData, typeList, tagList, secList] = await Promise.all([
+        getSiteContentPublic(),
+        getPublicShowcaseData(),
+        getContentTypes(false),
+        getTags(),
+        getPageSections(),
+      ]);
+
+      if (reqId !== requestIdRef.current) return;
+
+      setContent(siteResult.content);
+      setConnectionWarning(siteResult.hasConnectionError);
+      setShowcaseFolders(showcaseData.folders || []);
+      setShowcaseItems(showcaseData.items || []);
+      setContentTypes(typeList || []);
+      setTags(tagList || []);
+      setSections(secList && secList.length > 0 ? secList : DEFAULT_PAGE_SECTIONS);
+    } catch (err) {
+      if (import.meta.env.DEV) {
+        console.error('Error loading portfolio data:', err);
+      }
+      if (reqId !== requestIdRef.current) return;
+      const { content: fallbackContent } = await getSiteContentPublic();
+      if (reqId !== requestIdRef.current) return;
+      setContent(fallbackContent);
+      setSections(DEFAULT_PAGE_SECTIONS);
+      setConnectionWarning(true);
+    } finally {
+      if (reqId === requestIdRef.current) {
+        setLoading(false);
       }
     }
-
-    loadData();
-
-    return () => {
-      isMounted = false;
-    };
   }, []);
 
+  useEffect(() => {
+    loadData();
+    return () => {
+      // Invalidate any in-flight request on unmount
+      requestIdRef.current += 1;
+    };
+  }, [loadData]);
+
+  // Do not render default/stale content before Firestore initialization completes
+  if (loading || !content || !sections) {
+    return <PortfolioLoadingSkeleton />;
+  }
+
   // Filter visible sections and sort by order
-  const visibleSections = sections
+  const effectiveSections = sections
     .filter((s) => s.isVisible !== false)
     .sort((a, b) => a.order - b.order);
-
-  // Fallback default order if no sections configured
-  const effectiveSections =
-    visibleSections.length > 0
-      ? visibleSections
-      : [
-          { id: 'sec-hero', type: 'hero' as const, isVisible: true, order: 1 },
-          { id: 'sec-ticker', type: 'ticker' as const, isVisible: true, order: 2 },
-          { id: 'sec-projects', type: 'projects' as const, isVisible: true, order: 3 },
-          { id: 'sec-about', type: 'about' as const, isVisible: true, order: 4 },
-          { id: 'sec-skills', type: 'skills' as const, isVisible: true, order: 5 },
-          { id: 'sec-contact', type: 'contact' as const, isVisible: true, order: 6 },
-        ];
 
   return (
     <div id="top">
@@ -97,6 +179,24 @@ export const PublicPortfolio: React.FC<PublicPortfolioProps> = ({ onSelectProjec
         monogram={content.hero.monogram}
       />
       <main>
+        {connectionWarning && (
+          <div className="page-shell">
+            <div className="swiss-connection-notice" role="status">
+              <span>
+                Không thể đồng bộ dữ liệu mới nhất từ máy chủ. Đang hiển thị nội dung dự phòng.
+              </span>
+              <button
+                type="button"
+                onClick={loadData}
+                className="text-link mono"
+                style={{ background: 'none', borderTop: 'none', borderLeft: 'none', borderRight: 'none' }}
+              >
+                Thử tải lại ↻
+              </button>
+            </div>
+          </div>
+        )}
+
         {effectiveSections.map((sec) => {
           switch (sec.type) {
             case 'hero':
@@ -125,7 +225,7 @@ export const PublicPortfolio: React.FC<PublicPortfolioProps> = ({ onSelectProjec
                   }
                   sectionSubtitleOverride={sec.subtitle}
                   onSelectItem={onSelectProject}
-                  isLoading={loading}
+                  isLoading={false}
                 />
               );
 

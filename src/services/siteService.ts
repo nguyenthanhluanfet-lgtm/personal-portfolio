@@ -62,19 +62,36 @@ const CONTENT_TYPES_PATH = 'contentTypes';
 // SITE CONTENT
 // ============================================================================
 export async function getSiteContent(): Promise<SiteContent> {
+  const { content } = await getSiteContentPublic();
+  return content;
+}
+
+export async function getSiteContentPublic(): Promise<{
+  content: SiteContent;
+  hasConnectionError: boolean;
+}> {
   try {
     const docRef = doc(db, SITE_CONTENT_PATH, MAIN_DOC_ID);
     const snap = await getDoc(docRef);
 
     if (snap.exists()) {
       const data = snap.data() as Partial<SiteContent>;
-      return mergeSiteContentWithDefaults(data);
+      return {
+        content: mergeSiteContentWithDefaults(data),
+        hasConnectionError: false,
+      };
     }
 
-    return mergeSiteContentWithDefaults(DEFAULT_SITE_CONTENT);
+    return {
+      content: mergeSiteContentWithDefaults(DEFAULT_SITE_CONTENT),
+      hasConnectionError: false,
+    };
   } catch (error) {
     console.warn('Could not read siteContent from Firestore, using default fallback:', error);
-    return mergeSiteContentWithDefaults(DEFAULT_SITE_CONTENT);
+    return {
+      content: mergeSiteContentWithDefaults(DEFAULT_SITE_CONTENT),
+      hasConnectionError: true,
+    };
   }
 }
 
